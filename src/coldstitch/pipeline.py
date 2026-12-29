@@ -143,8 +143,10 @@ def run_fold(cfg, cutoff, launch, units, price, articles, clip):
         "top_features": (importance / importance.sum()).nlargest(12).round(4).to_dict(),
     }
     best = preds[f"xgb: + {main}"].reshape(-1, h)
+    totals = pd.DataFrame({"y": demand[test].sum(1)} | {k: p.reshape(-1, h).sum(1) for k, p in preds.items()})
     return summary, {
         "known": known,
+        "totals": totals,
         "test": test,
         "forecast": best,
         "demand": demand,
@@ -203,7 +205,14 @@ def run(cfg):
     folds, fold = [summary for summary, _ in done], done[-1][1]
     for f in folds:
         log.info("fold %s\n%s", f["cutoff"], pd.DataFrame(f["scores"]).T.round(3).to_string())
-    result = {"folds": folds, "markdown": run_markdown(cfg, price, fold)}
+    totals = [f["totals"] for _, f in done]
+    names = list(totals[0].columns[1:])
+    main_model = [n for n in names if n.startswith("xgb: + ")][-1]
+    pairs = [(n, "xgb: attributes only") for n in names if n.startswith(("baseline", "twins", "xgb: + "))]
+    pairs += [(main_model, n) for n in names if n.startswith("target ")]
+    intervals = [metrics.paired_bootstrap(totals, a, b, seed=cfg["seed"]) for a, b in pairs]
+    log.info("article wSMAPE differences\n%s", pd.DataFrame(intervals).round(3).to_string())
+    result = {"folds": folds, "intervals": intervals, "markdown": run_markdown(cfg, price, fold)}
     report = Path(cfg["report_dir"])
     report.mkdir(parents=True, exist_ok=True)
     (report / "results.json").write_text(json.dumps(result, indent=2))

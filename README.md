@@ -17,8 +17,8 @@ wSMAPE entre 0 et 2, plus bas est meilleur.
 | **XGBoost + image** | **0,642** | **0,825** | **+9 %** |
 | XGBoost + texte + image | 0,658 | 0,841 | +10 % |
 
-- **L'image aide un peu** : 3 % d'erreur en moins par article, dans le même sens sur les trois périodes. **Le texte
-  n'apporte rien** de plus que les attributs structurés.
+- **L'image aide peut-être un peu** : 3 % d'erreur en moins par article, dans le même sens sur les trois périodes, mais
+  l'intervalle à 95 % touche zéro. **Aucun gain détecté avec le texte** par rapport aux attributs structurés.
 - **Les produits frères seuls font moins bien que la moyenne de la famille.**
 
 Effet de la correction des ruptures (simulées, environ 29 % de la demande perdue), avec le modèle texte + image :
@@ -34,6 +34,19 @@ Effet de la correction des ruptures (simulées, environ 29 % de la demande perdu
   la demande de 40 à 46 %, contre une sous-estimation de 76 à 77 % sans correction.
 - **Élasticité-prix** : -1,73 (erreur type 0,10), contre -0,12 avec une régression simple. La vraie valeur est inconnue.
 - **Plan de démarque** : +3,0 % de valeur et -42 % de stock restant, *selon le modèle* et avec un stock simulé.
+
+Écarts de wSMAPE article, avec intervalle à 95 % (bootstrap apparié sur les articles, négatif = meilleur) :
+
+| Comparaison | Écart | Intervalle |
+|---|---|---|
+| Image, contre attributs seuls | -0,021 | [-0,041 ; 0,000] |
+| Texte, contre attributs seuls | +0,004 | [-0,018 ; +0,026] |
+| Texte + image, contre attributs seuls | -0,004 | [-0,028 ; +0,020] |
+| **Correction EM, contre ventes brutes** | **-0,056** | **[-0,082 ; -0,030]** |
+| Correction EM, contre correction par ratio | -0,021 | [-0,042 ; +0,001] |
+| Correction EM, contre vraie demande | +0,002 | [-0,011 ; +0,016] |
+
+Le gain solide est donc celui de la **correction des ruptures** face aux ventes brutes : environ 8 % d'erreur en moins.
 
 ## Démarche
 
@@ -58,7 +71,8 @@ Effet de la correction des ruptures (simulées, environ 29 % de la demande perdu
 
 ## Limites
 
-- Un seul segment, une seule graine aléatoire et pas d'intervalle de confiance : les petits écarts sont à confirmer.
+- Un seul segment et une seule graine aléatoire. Les intervalles couvrent le choix des articles testés, pas la
+  variabilité de l'entraînement ni celle des ruptures simulées.
 - Les photos viennent d'une archive 224x224 très compressée. Sur 529 articles, 66 % des 20 plus proches voisins sont les
   mêmes qu'avec les photos officielles : l'apport de l'image peut être sous-estimé.
 - La période de mai 2020 est perturbée par le Covid.

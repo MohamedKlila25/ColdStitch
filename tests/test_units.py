@@ -97,3 +97,18 @@ def test_markdown_plan_is_feasible_and_near_optimal():
     total = plan["value"].sum()
     assert plan["value_no_markdown"].sum() <= total <= plan["upper_bound"] + 1e-6
     assert plan["upper_bound"] / total - 1 < 0.01
+
+
+def test_paired_bootstrap_separates_real_gains_from_noise():
+    rng = np.random.default_rng(0)
+    folds = []
+    for _ in range(3):
+        y = rng.gamma(1, 100, 300)
+        noise = {"ref": 0.6, "same": 0.6, "better": 0.2}
+        folds.append(pd.DataFrame({"y": y} | {k: y * rng.lognormal(0, s, 300) for k, s in noise.items()}))
+    better = metrics.paired_bootstrap(folds, "better", "ref")
+    same = metrics.paired_bootstrap(folds, "same", "ref")
+    assert better["low"] < better["diff"] < better["high"] < 0
+    assert same["low"] < 0 < same["high"]
+    expected = np.mean([metrics.wsmape(f.y, f.better) - metrics.wsmape(f.y, f.ref) for f in folds])
+    assert better["diff"] == pytest.approx(expected)

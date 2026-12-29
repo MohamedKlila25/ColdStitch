@@ -271,6 +271,64 @@
       }
     }
   ],
+  "intervals": [
+    {
+      "model": "baseline: group average curve",
+      "reference": "xgb: attributes only",
+      "diff": 0.05638273660382387,
+      "low": 0.03180666275108537,
+      "high": 0.0807033676245089
+    },
+    {
+      "model": "twins only (text+image)",
+      "reference": "xgb: attributes only",
+      "diff": 0.08733128201109619,
+      "low": 0.05255326826726491,
+      "high": 0.12288255736650812
+    },
+    {
+      "model": "xgb: + text",
+      "reference": "xgb: attributes only",
+      "diff": 0.003883227495602576,
+      "low": -0.01807863819190919,
+      "high": 0.02627987808215172
+    },
+    {
+      "model": "xgb: + image",
+      "reference": "xgb: attributes only",
+      "diff": -0.020822584755420176,
+      "low": -0.040589877819704384,
+      "high": 3.1669787748674096e-05
+    },
+    {
+      "model": "xgb: + text+image",
+      "reference": "xgb: attributes only",
+      "diff": -0.004366307207705811,
+      "low": -0.027778933684166073,
+      "high": 0.020142906654940285
+    },
+    {
+      "model": "xgb: + text+image",
+      "reference": "target naive (text+image)",
+      "diff": -0.05637520461035478,
+      "low": -0.08176906101026518,
+      "high": -0.029515856285386978
+    },
+    {
+      "model": "xgb: + text+image",
+      "reference": "target ratio (text+image)",
+      "diff": -0.021253118074387567,
+      "low": -0.0418393896660107,
+      "high": 0.0007437467712223836
+    },
+    {
+      "model": "xgb: + text+image",
+      "reference": "target oracle (text+image)",
+      "diff": 0.0021024954023553255,
+      "low": -0.011091439470409949,
+      "high": 0.01559709867042603
+    }
+  ],
   "markdown": {
     "elasticity_dml": -1.7318235914500861,
     "elasticity_se": 0.0981935738255604,
