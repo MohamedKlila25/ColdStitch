@@ -1,0 +1,16 @@
+raw_dir: data/raw
+image_root: data/mirror
+work_dir: data/work
+report_dir: reports
+seed: 0
+fold_jobs: 3          # folds run in parallel; set OMP_NUM_THREADS to cores / fold_jobs
+index_groups: [2]    # 2 = Divided; null keeps every segment
+horizon: 8            # weeks forecast after launch
+burn_in_days: 56      # a first sale inside this window is not treated as a launch
+launch_window_days: 28
+cutoffs: ["2019-09-02", "2019-12-02", "2020-05-04"]
+embedding: {backend: clip, model: patrickjohncyh/fashion-clip, dim: 64, batch_size: 64}
+twins: {k: 20}
+censoring: {rho: 0.6, noise: 0.35, service: 1.0, replenish_prob: 0.3}
+model: {max_depth: 7, learning_rate: 0.05, n_estimators: 1500, min_child_weight: 20, subsample: 0.8, colsample_bytree: 0.6}
+markdown: {levels: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5], budget_share: 0.10, salvage: 0.2}
